@@ -10,7 +10,8 @@ function adminKey_() { // used to open the Guest list tab; stored in Script Prop
 }
 const PHOTO_FOLDER_NAME = 'Rishi-Varsha Wedding Photos';
 
-const RSVP_HEADERS = ['Updated', 'ID', 'Name', 'Phone', 'Guests', 'Side', 'Events', 'Mode', 'Arrival date', 'Arrival time', 'Train/Flight', 'Hotel', 'Notes'];
+const RSVP_HEADERS = ['Updated', 'ID', 'Name', 'Phone', 'Guests', 'Side', 'Events', 'Mode', 'Arrival date', 'Arrival time', 'Train/Flight', 'Hotel', 'Notes', 'Arriving via'];
+const ARRIVAL = { local: 'Local / own vehicle', train: 'Train → Nagpur Junction (NGP)', itwari: 'Train → Itwari Junction (ITR)', flight: 'Flight → Nagpur Airport (NAG)' };
 const WISH_HEADERS = ['Time', 'Name', 'Wish'];
 const PHOTO_HEADERS = ['Time', 'Name', 'FileId'];
 
@@ -18,6 +19,14 @@ function sheet_(name, headers) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(name);
   if (!sh) { sh = ss.insertSheet(name); sh.appendRow(headers); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < headers.length) { // new columns added later: write their headers
+    const from = sh.getLastColumn() + 1;
+    sh.getRange(1, from, 1, headers.length - from + 1).setValues([headers.slice(from - 1)]);
+    if (name === 'RSVPs' && sh.getLastRow() > 1) { // fill "Arriving via" for earlier RSVPs from the Mode code
+      const n = sh.getLastRow() - 1, modes = sh.getRange(2, 8, n, 1).getValues();
+      sh.getRange(2, headers.length, n, 1).setValues(modes.map(r => [ARRIVAL[r[0]] || r[0] || '']));
+    }
+  }
   return sh;
 }
 function folder_() {
@@ -75,7 +84,7 @@ function doPost(e) {
       const id = clean_(d.id, 64);
       const row = [new Date(), id, clean_(d.name, 100), clean_(d.phone, 30), Number(d.count) || 1, clean_(d.side, 40),
         clean_((d.events || []).join(', '), 200), clean_(d.mode, 10), txt_(clean_(d.date, 10)), txt_(clean_(d.time, 10)),
-        clean_(d.num, 60), d.hotel ? 'Yes' : 'No', clean_(d.note, 600)];
+        clean_(d.num, 60), d.hotel ? 'Yes' : 'No', clean_(d.note, 600), ARRIVAL[d.mode] || clean_(d.mode, 40)];
       const ids = sh.getRange(1, 2, sh.getLastRow(), 1).getValues().map(r => r[0]);
       const at = ids.indexOf(id);
       if (id && at > 0) sh.getRange(at + 1, 1, 1, row.length).setValues([row]);
