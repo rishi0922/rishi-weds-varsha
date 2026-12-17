@@ -152,6 +152,20 @@ h2{font-size:clamp(36px,6vw,52px);color:var(--wine)}
 .ev-haldi .dot{background:#e8b84a;border-color:#e8b84a}
 .ev-sangeet .dot{background:#d99aa0;border-color:#d99aa0}
 .ev-baraat .dot{background:var(--wine-solid);border-color:var(--gold)}
+/* live timeline */
+#evs::after{content:"";position:absolute;left:50%;top:0;width:3px;height:var(--fill,0px);transform:translateX(-1.5px);background:linear-gradient(var(--gold),var(--wine-solid,#6b1420));border-radius:3px;transition:height .8s ease;z-index:0}
+.ev.done{opacity:.55}.ev.done .dot{background:var(--gold);border-color:var(--gold)}
+.ev.now .dot{background:var(--wine-solid,#6b1420);border-color:var(--wine-solid,#6b1420);transform:scale(1.35)}
+.ev.now .dot::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--wine-solid,#6b1420);animation:livepulse 1.6s ease-out infinite}
+@keyframes livepulse{from{opacity:.8;transform:scale(.6)}to{opacity:0;transform:scale(1.9)}}
+.live{display:inline-flex;align-items:center;gap:7px;margin:0 0 8px;font:600 10.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.live.now{color:var(--wine-solid,#6b1420)}.live.now i{width:6px;height:6px;border-radius:50%;background:#d23a4a;animation:blink 1s infinite}.live small{font-weight:500;color:var(--soft);letter-spacing:.1em}
+.live.next{color:var(--gold)}
+@keyframes blink{50%{opacity:.25}}
+#livebar{position:sticky;top:53px;z-index:4;max-width:980px;margin:0 auto 8px;display:none;gap:10px;padding:12px 16px;border-radius:14px;background:#fffaf3;border:1px solid var(--line);box-shadow:0 6px 18px rgba(60,30,20,.08);font:500 13px/1.4 var(--sans)}
+#livebar.on{display:flex;flex-wrap:wrap;justify-content:space-between}#livebar b{color:var(--wine)}#livebar small{color:var(--soft);letter-spacing:.06em}
+#demo{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:#2b1a1e;color:#fff;padding:10px 14px;border-radius:12px;font:500 12px var(--sans);box-shadow:0 8px 24px rgba(0,0,0,.3)}#demo input{width:100%}
+@media(max-width:700px){#evs::after{left:20px}#livebar{margin:0 12px 8px}}
 @media(max-width:700px){#evs::before{left:20px}
  .ev,.ev.alt{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"dot d" "dot b";column-gap:14px;padding:30px 0}
  .ev .dot{margin-top:14px}
@@ -300,7 +314,8 @@ footer p{font:500 11px/1.6 var(--sans);letter-spacing:.28em;text-transform:upper
 <main class="band"><div class="wrap">
  <section id="s-functions">
   <div class="sh"><span class="k">Three days of celebration</span><h2>The functions</h2></div>
-  <div id="evs"></div>
+  <div id="livebar" aria-live="polite"></div>
+<div id="evs"></div>
  </section>
 
  <section id="s-rsvp">
@@ -388,10 +403,10 @@ footer p{font:500 11px/1.6 var(--sans);letter-spacing:.28em;text-transform:upper
 <script>
 {
 const EVENTS=[
- {k:"tilak",img:["tilak"],d:"27 Jan",w:"Wednesday",n:"Tilak",t:"Time to be announced",p:"The bride's family comes to apply tilak and bless the groom, followed by a meal for everyone.",tags:["Traditional wear"]},
- {k:"sangeet",img:["sangeet"],d:"28 Jan",w:"Thursday",n:"Sangeet",t:"8:00 – 10:00 PM",p:"Music, dance performances and dinner. Nagpur evenings get cool in late January, so bring a shawl.",tags:["Festive / Indo-western","Evening"]},
- {k:"haldi",img:["haldi"],d:"29 Jan",w:"Friday",n:"Carnival Haldi",t:"11:00 AM – 1:00 PM",p:"Haldi with a shower of fresh flowers: marigold and rose petals, floral jewellery and lots of laughter. Come ready for petals in your hair and a little haldi on your cheeks.",tags:["Yellow & floral","Daytime"]},
- {k:"baraat",img:["barat","wedding"],d:"29 Jan",w:"Friday",n:"Baraat & Wedding",t:"7:00 PM onwards",p:"The Baraat leaves with band, dhol and ghodi, followed by dwarchar, varmala, phere and dinner.",tags:["Traditional wear","Evening"]}
+ {k:"tilak",s:"2027-01-27T11:00",e:"2027-01-27T14:00",img:["tilak"],d:"27 Jan",w:"Wednesday",n:"Tilak",t:"Time to be announced",p:"The bride's family comes to apply tilak and bless the groom, followed by a meal for everyone.",tags:["Traditional wear"]},
+ {k:"sangeet",s:"2027-01-28T20:00",e:"2027-01-28T22:00",img:["sangeet"],d:"28 Jan",w:"Thursday",n:"Sangeet",t:"8:00 – 10:00 PM",p:"Music, dance performances and dinner. Nagpur evenings get cool in late January, so bring a shawl.",tags:["Festive / Indo-western","Evening"]},
+ {k:"haldi",s:"2027-01-29T11:00",e:"2027-01-29T13:00",img:["haldi"],d:"29 Jan",w:"Friday",n:"Carnival Haldi",t:"11:00 AM – 1:00 PM",p:"Haldi with a shower of fresh flowers: marigold and rose petals, floral jewellery and lots of laughter. Come ready for petals in your hair and a little haldi on your cheeks.",tags:["Yellow & floral","Daytime"]},
+ {k:"baraat",s:"2027-01-29T19:00",e:"2027-01-30T01:00",img:["barat","wedding"],d:"29 Jan",w:"Friday",n:"Baraat & Wedding",t:"7:00 PM onwards",p:"The Baraat leaves with band, dhol and ghodi, followed by dwarchar, varmala, phere and dinner.",tags:["Traditional wear","Evening"]}
 ];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -405,6 +420,28 @@ tick();setInterval(tick,1000);
 /* events */
 $("#evs").innerHTML=EVENTS.map((e,i)=>`<article class="ev ev-${e.k}${i%2?" alt":""}"><div class="d"><b>${e.d}</b><span>${e.w}</span><div class="ic">${(e.img||[]).map(n=>`<img src="img/${n}.webp" width="320" height="365" loading="lazy" alt="">`).join("")}</div></div><i class="dot"></i><div class="evb"><h3>${e.n}</h3><p class="time">${e.t}</p><p>${e.p}</p>${e.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div></article>`).join("");
 $("#r-evs").innerHTML=EVENTS.map(e=>`<label><input type="checkbox" value="${e.k}" checked> ${e.n}</label>`).join("");
+
+/* live timeline: from 27 Jan 6 AM shows what's on now and what's next */
+(()=>{const T=e=>new Date(e+":00+05:30").getTime(),evs=EVENTS.map(e=>({...e,S:T(e.s),E:T(e.e)})),START=T("2027-01-27T06:00"),box=$("#evs"),bar=$("#livebar");
+ const MOOD={tilak:"Tilak awaits",sangeet:"Practice your steps",haldi:"Carnival prep time",baraat:"Dhol warming up"};
+ const demo=new URLSearchParams(location.search).has("demo");let off=0;
+ const now=()=>Date.now()+off,fmt=ms=>{const m=Math.round(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return d?`${d}d ${h}h`:h?`${h}h ${mm}m`:`${mm}m`};
+ function draw(){const t=now(),arts=[...box.querySelectorAll(".ev")];arts.forEach(a=>{a.classList.remove("now","done","next");a.querySelector(".live")?.remove()});
+  if(t<START){box.style.removeProperty("--fill");bar.classList.remove("on");return}
+  const dots=arts.map(a=>{const d=a.querySelector(".dot");return d.offsetTop+a.offsetTop+d.offsetHeight/2});
+  let fill=0,cur=-1,nxt=-1;evs.forEach((e,i)=>{if(t>=e.E)arts[i].classList.add("done");else if(t>=e.S)cur=i;else if(nxt<0)nxt=i});
+  if(cur>=0)fill=dots[cur];else if(nxt<0)fill=box.offsetHeight;else if(nxt===0)fill=dots[0]*Math.min(1,(t-START)/(evs[0].S-START));
+  else{const a=evs[nxt-1].E,b=evs[nxt].S;fill=dots[nxt-1]+(dots[nxt]-dots[nxt-1])*(t-a)/(b-a)}
+  box.style.setProperty("--fill",fill+"px");
+  const tag=(i,cls,html)=>{arts[i].classList.add(cls);arts[i].querySelector(".evb").insertAdjacentHTML("afterbegin",`<p class="live ${cls}">${html}</p>`)};
+  if(cur>=0)tag(cur,"now",`<i></i>Live now <small>· ${fmt(evs[cur].E-t)} left</small>`);
+  if(nxt>=0)tag(nxt,"next",`Up next <small>· in ${fmt(evs[nxt].S-t)}</small>`);
+  bar.classList.add("on");bar.innerHTML=(cur>=0?`<span>🔴 <b>Now:</b> ${evs[cur].n} <small>· ends in ${fmt(evs[cur].E-t)}</small></span>`:`<span>✨ <b>${MOOD[evs[nxt]?.k]||"See you soon"}</b></span>`)+(nxt>=0?`<span><b>Next:</b> ${evs[nxt].n} <small>· in ${fmt(evs[nxt].S-t)}</small></span>`:`<span><b>Thank you! 💛</b></span>`)}
+ draw();setInterval(draw,30000);addEventListener("resize",draw);
+ if(demo){const d=document.createElement("div");d.id="demo";const a=T("2027-01-27T05:00"),b=T("2027-01-30T03:00");
+  d.innerHTML='<div id="dl"></div><input type="range" min="0" max="1000" value="0">';document.body.appendChild(d);
+  const r=d.querySelector("input"),l=d.querySelector("#dl"),set=()=>{const t=a+(b-a)*r.value/1000;off=t-Date.now();l.textContent="Demo time: "+new Date(t).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});draw()};r.oninput=set;set()}
+})();
 
 /* tabs */
 function show(){const h=(location.hash||"#functions").slice(1);const t=["functions","rsvp","photos","wishes","guests"].includes(h)?h:"functions";
