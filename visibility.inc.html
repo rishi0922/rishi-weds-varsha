@@ -1,0 +1,11 @@
+<script>
+/* pause the music when the guest leaves the page (switches tab/app, locks phone, minimises), resume when they return */
+(()=>{const a=document.getElementById("bgm"),b=document.getElementById("music");let resume=false;
+function away(){if(!a.paused){resume=true;a.pause()}}
+function back(){if(resume&&a.paused){resume=false;a.play().then(()=>b&&b.classList.remove("off")).catch(()=>{})}}
+document.addEventListener("visibilitychange",()=>document.hidden?away():back());
+addEventListener("pagehide",away);
+/* the 🎵 button still wins: if the guest turned music off, don't bring it back */
+b&&b.addEventListener("click",()=>{resume=false});
+})();
+</script>

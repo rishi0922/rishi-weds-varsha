@@ -1,0 +1,11 @@
+# secrets and tool state
+.env*
+.vercel/
+site/.env*
+site/.vercel/
+.netlify/
+.clasp.json
+
+# unlicensed audio kept out of the repo
+shadi copyrightfree.mp3
+shadi website song.mp3
