@@ -2,9 +2,12 @@
  * Rishi weds Varsha — backend (Google Apps Script)
  * Stores RSVPs and wishes in this Google Sheet, photos in a Drive folder.
  *
- * SETUP: see README. Change ADMIN_KEY below before deploying.
+ * SETUP: see README. The admin key lives in Project Settings → Script Properties as ADMIN_KEY
+ * (never in this file), so the code can be shared publicly.
  */
-const ADMIN_KEY = 'rishishadi';   // used to open the Guest list tab
+function adminKey_() { // used to open the Guest list tab; stored in Script Properties, not in code
+  return PropertiesService.getScriptProperties().getProperty('ADMIN_KEY') || '';
+}
 const PHOTO_FOLDER_NAME = 'Rishi-Varsha Wedding Photos';
 
 const RSVP_HEADERS = ['Updated', 'ID', 'Name', 'Phone', 'Guests', 'Side', 'Events', 'Mode', 'Arrival date', 'Arrival time', 'Train/Flight', 'Hotel', 'Notes'];
@@ -46,7 +49,8 @@ function doGet(e) {
     return out_({ ok: true, photos: v.reverse().slice(0, 500).map(r => ({ t: r[0], name: r[1], id: r[2] })) });
   }
   if (a === 'guests') {
-    if (e.parameter.key !== ADMIN_KEY) return out_({ ok: false, error: 'bad key' });
+    const k = adminKey_();
+    if (!k || e.parameter.key !== k) return out_({ ok: false, error: 'bad key' });
     const v = sheet_('RSVPs', RSVP_HEADERS).getDataRange().getValues();
     const h = v.shift();
     return out_({ ok: true, guests: v.map(r => row_(h, r)) });

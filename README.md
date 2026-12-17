@@ -5,7 +5,7 @@ Guests don't sign in to anything. RSVPs and wishes go into a Google Sheet you ow
 ## 1. Backend (Google Apps Script)
 1. Create a new Google Sheet named "Wedding RSVPs".
 2. In the Sheet, open **Extensions → Apps Script**. Delete what's there and paste in all of `Code.gs`.
-3. On line 7, change `ADMIN_KEY` to a secret only you and your coordinators will know.
+3. Set the admin key outside the code: in the Apps Script editor open **Project Settings → Script Properties**, add a property named `ADMIN_KEY`, and give it a secret only you and your coordinators will know. Keeping it out of `Code.gs` means the code can be shared publicly.
 4. Click **Deploy → New deployment → Select type: Web app**.
    - Execute as: **Me**
    - Who has access: **Anyone**
