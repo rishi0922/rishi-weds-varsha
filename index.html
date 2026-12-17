@@ -76,6 +76,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05;text-wrap:bal
 @media(min-aspect-ratio:1530/2254){#cover .h-box{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}}
 #cover .h-art{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 #cover .h-venue{position:absolute;left:24%;width:52%;top:66.1%;height:2.3%;margin:0;display:grid;place-items:center;background:#f6f2e7;font:500 2.35cqw/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#6b1420;white-space:nowrap}
+#cover .h-eyebrow{position:absolute;left:32%;width:36%;top:17.3%;height:3.4%;margin:0;display:grid;place-items:center;align-content:center;background:#f7f3ea;font:500 2.15cqw/1.45 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#6b1420;text-align:center}
 #cover .c-seal{all:unset;cursor:pointer;position:absolute;left:39.55%;top:84.6%;width:20.9%;aspect-ratio:1;border-radius:50%;transform:translate(0,-50%)}
 #cover .c-seal:focus-visible{outline:2px solid #b48b4f;outline-offset:4px}
 @media(prefers-reduced-motion:no-preference){#cover .c-seal{animation:sealpulse 2.6s ease-in-out infinite}}
@@ -259,6 +260,7 @@ footer p{font:500 11px/1.6 var(--sans);letter-spacing:.28em;text-transform:upper
  <div class="scene">
   <div class="h-box">
    <img class="h-art" src="img/hero.webp" alt="Rishi and Varsha, Shubh Vivah, January 2027">
+   <p class="h-eyebrow">Welcome to<br>the wedding of</p>
    <p class="h-venue">Hotel Sunrise N Resorts, Nagpur</p>
    <button id="seal" class="c-seal" type="button" aria-label="Tap the seal to enter the celebration"></button>
    <p class="c-hint">Tap the seal to open</p>
