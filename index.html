@@ -176,6 +176,12 @@ h2{font-size:clamp(36px,6vw,52px);color:var(--wine)}
 
 /* forms */
 form{display:grid;gap:18px}
+.subtabs{display:flex;gap:4px;padding:4px;margin:0 0 6px;background:#efe4d4;border-radius:14px;width:max-content;max-width:100%}
+.subtabs button{all:unset;cursor:pointer;padding:10px 22px;border-radius:10px;font:500 14px/1 var(--sans);color:var(--ink)}
+.subtabs button.on{background:#fff;color:var(--wine);font-weight:600;box-shadow:0 2px 6px rgba(60,30,20,.15)}
+.subtabs button:focus-visible{outline:2px solid var(--gold)}
+.pane{display:grid;gap:18px}.pane.hide{display:none}
+.dep-note{margin:0;color:var(--soft);font-size:14px}
 label{font:500 13px/1.3 var(--sans);letter-spacing:.06em;color:var(--soft);display:grid;gap:8px}
 input,select,textarea{font:400 16px/1.4 var(--sans);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px;width:100%;transition:border-color .2s,box-shadow .2s}
 input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
@@ -323,15 +329,13 @@ footer p{font:500 11px/1.6 var(--sans);letter-spacing:.28em;text-transform:upper
   <div class="sh"><span class="k">Kindly reply</span><h2>RSVP &amp; travel</h2><p class="lede">Tell us who's coming and how you'll reach Nagpur. Arriving by flight or train? We'll arrange your pickup from the airport or station.</p></div>
   <div class="card">
    <form id="rf">
+    <div class="subtabs" role="tablist"><button type="button" class="on" data-p="arr" role="tab" aria-selected="true">Arrival</button><button type="button" data-p="dep" role="tab" aria-selected="false">Departure</button></div>
+    <div class="pane" id="p-arr">
     <div class="row">
      <label>Your name<input id="r-name" required autocomplete="name"></label>
      <label>Phone (WhatsApp)<input id="r-phone" type="tel" inputmode="tel" required></label>
     </div>
-    <div class="row">
-     <label>Number of guests<input id="r-count" type="number" min="1" max="20" value="1" required></label>
-     <label>From whose side
-      <select id="r-side"><option>Groom's side (Rishi)</option><option>Bride's side (Varsha)</option><option>Friends</option></select></label>
-    </div>
+    <label>Number of guests<input id="r-count" type="number" min="1" max="20" value="1" required></label>
     <label>Functions you'll attend</label>
     <div class="chips" id="r-evs"></div>
     <label>How are you arriving?
@@ -346,6 +350,20 @@ footer p{font:500 11px/1.6 var(--sans);letter-spacing:.28em;text-transform:upper
      <div class="chips"><label><input type="checkbox" id="r-hotel" checked> We need a hotel room</label></div>
     </div>
     <label>Anything else? (food preferences, elderly guests, kids)<textarea id="r-note"></textarea></label>
+    </div>
+    <div class="pane hide" id="p-dep">
+     <label>How are you departing?
+      <select id="d-mode"><option value="local">Local / own vehicle</option><option value="train">Train ← Nagpur Junction (NGP)</option><option value="itwari">Train ← Itwari Junction (ITR)</option><option value="flight">Flight ← Nagpur Airport (NAG)</option></select></label>
+     <div id="dtravel" class="hide" style="display:grid;gap:18px">
+      <div class="row">
+       <label>Departure date
+        <select id="d-date"><option>29 Jan</option><option selected>30 Jan</option><option>31 Jan</option><option>1 Feb</option></select></label>
+       <label>Departure time<input id="d-time" type="time" value="12:00"></label>
+      </div>
+      <label><span id="d-numl">Train / flight number</span><input id="d-num" placeholder="e.g. 12140 or 6E 5124"></label>
+     </div>
+     <p class="dep-note">We'll arrange your drop to the station or airport.</p>
+    </div>
     <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
      <button id="r-btn" type="submit">Send RSVP</button><p class="msg" id="r-msg"></p>
     </div>
@@ -420,7 +438,7 @@ tick();setInterval(tick,1000);
 
 /* events */
 $("#evs").innerHTML=EVENTS.map((e,i)=>`<article class="ev ev-${e.k}${i%2?" alt":""}"><div class="d"><b>${e.d}</b><span>${e.w}</span><div class="ic">${(e.img||[]).map(n=>`<img src="img/${n}.webp" width="320" height="365" loading="lazy" alt="">`).join("")}</div></div><i class="dot"></i><div class="evb"><h3>${e.n}</h3><p class="time">${e.t}</p><p>${e.p}</p>${e.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div></article>`).join("");
-$("#r-evs").innerHTML=EVENTS.map(e=>`<label><input type="checkbox" value="${e.k}" checked> ${e.n}</label>`).join("");
+$("#r-evs").innerHTML=EVENTS.filter(e=>e.k!=="tilak").map(e=>`<label><input type="checkbox" value="${e.k}" checked> ${e.n}</label>`).join("");
 
 /* live timeline: from 27 Jan 6 AM shows what's on now and what's next */
 (()=>{const T=e=>new Date(e+":00+05:30").getTime(),evs=EVENTS.map(e=>({...e,S:T(e.s),E:T(e.e)})),START=T("2027-01-27T06:00"),box=$("#evs"),bar=$("#livebar");
@@ -450,6 +468,11 @@ function show(){const h=(location.hash||"#functions").slice(1);const t=["functio
  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.t===t))}
 addEventListener("hashchange",show);show();
 
+/* RSVP sub-tabs: arrival / departure */
+const pane=p=>{document.querySelectorAll(".subtabs button").forEach(b=>{const on=b.dataset.p===p;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});$("#p-arr").classList.toggle("hide",p!=="arr");$("#p-dep").classList.toggle("hide",p!=="dep")};
+document.querySelectorAll(".subtabs button").forEach(b=>b.addEventListener("click",()=>pane(b.dataset.p)));
+$("#rf").addEventListener("invalid",()=>pane("arr"),true); // a missing name/phone lives on Arrival
+const dmode=$("#d-mode");dmode.addEventListener("change",()=>{const m=dmode.value;$("#dtravel").classList.toggle("hide",m==="local");$("#d-numl").textContent=(m==="train"||m==="itwari")?"Train number and name":"Flight number"});
 const mode=$("#r-mode");mode.addEventListener("change",()=>{const m=mode.value;$("#travel").classList.toggle("hide",m==="local");$("#r-numl").textContent=(m==="train"||m==="itwari")?"Train number and name":"Flight number"});
 
 /* data — Google Apps Script backend */
@@ -471,15 +494,17 @@ function loadPhotos(){if(!ready)return;get({action:"photos"}).then(d=>{const ite
 if(ready){loadWishes();loadPhotos();setInterval(()=>{loadWishes();loadPhotos()},60000);
  get({action:"rsvp",id:did}).then(d=>{const r=d.rsvp;if(r&&r.Name){fill(r);$("#r-msg").textContent="We have your RSVP. You can update it any time.";$("#r-btn").textContent="Update RSVP"}}).catch(()=>{})}
 
-function fill(r){$("#r-name").value=r.Name||"";$("#r-phone").value=r.Phone||"";$("#r-count").value=r.Guests||1;if(r.Side)$("#r-side").value=r.Side;
+function fill(r){$("#r-name").value=r.Name||"";$("#r-phone").value=r.Phone||"";$("#r-count").value=r.Guests||1;
  mode.value=r.Mode||"local";mode.dispatchEvent(new Event("change"));if(r["Arrival date"])$("#r-date").value=r["Arrival date"];if(r["Arrival time"])$("#r-time").value=String(r["Arrival time"]).slice(0,5);
  $("#r-num").value=r["Train/Flight"]||"";$("#r-hotel").checked=r.Hotel==="Yes";$("#r-note").value=r.Notes||"";
+ dmode.value=r["Dep mode"]||"local";dmode.dispatchEvent(new Event("change"));if(r["Departure date"])$("#d-date").value=r["Departure date"];if(r["Departure time"])$("#d-time").value=String(r["Departure time"]).slice(0,5);$("#d-num").value=r["Dep train/flight"]||"";
  const ev=String(r.Events||"").split(", ");document.querySelectorAll("#r-evs input").forEach(c=>c.checked=ev.includes(c.value))}
 
 $("#rf").addEventListener("submit",async e=>{e.preventDefault();if(!need("#r-msg"))return;const b=$("#r-btn");b.disabled=true;$("#r-msg").textContent="Saving…";
- const m=mode.value,r={action:"rsvp",id:did,name:$("#r-name").value.trim(),phone:$("#r-phone").value.trim(),count:+$("#r-count").value||1,side:$("#r-side").value,
+ const m=mode.value,r={action:"rsvp",id:did,name:$("#r-name").value.trim(),phone:$("#r-phone").value.trim(),count:+$("#r-count").value||1,side:"",
   events:[...document.querySelectorAll("#r-evs input:checked")].map(c=>c.value),mode:m,date:m==="local"?"":$("#r-date").value,time:m==="local"?"":$("#r-time").value,
-  num:m==="local"?"":$("#r-num").value.trim(),hotel:m!=="local"&&$("#r-hotel").checked,note:$("#r-note").value.trim()};
+  num:m==="local"?"":$("#r-num").value.trim(),hotel:m!=="local"&&$("#r-hotel").checked,note:$("#r-note").value.trim(),
+  dmode:dmode.value,ddate:dmode.value==="local"?"":$("#d-date").value,dtime:dmode.value==="local"?"":$("#d-time").value,dnum:dmode.value==="local"?"":$("#d-num").value.trim()};
  try{const d=await post(r);if(!d.ok)throw 0;$("#r-msg").innerHTML=`<span class="ok">Thank you, ${esc(r.name.split(" ")[0])}! Your RSVP is saved.</span>`;b.textContent="Update RSVP"}
  catch(err){$("#r-msg").textContent="Couldn't save just now. Please try again."}b.disabled=false});
 
@@ -506,9 +531,9 @@ function renderGuests(rows){GUESTS=rows;const total=rows.reduce((s,r)=>s+(+r.Gue
  $("#gsum").innerHTML=`<p><b>${rows.length}</b> RSVPs · <b>${total}</b> guests · <b>${out.length}</b> need a pickup · <b>${hot}</b> guests need hotel rooms</p>`;
  const ord={"26 Jan":0,"27 Jan":1,"28 Jan":2,"29 Jan":3};
  const s=[...rows].sort((a,b)=>((ord[a["Arrival date"]]??9)-(ord[b["Arrival date"]]??9))||String(a["Arrival time"]).localeCompare(String(b["Arrival time"])));
- $("#gt").innerHTML=`<thead><tr><th>Name</th><th>Phone</th><th>Guests</th><th>Side</th><th>Arrival</th><th>Train / flight</th><th>Hotel</th><th>Notes</th></tr></thead><tbody>`+
-  (s.length?s.map(r=>`<tr><td>${esc(r.Name)}</td><td style="white-space:nowrap">${esc(r.Phone)}</td><td class="n">${esc(r.Guests)}</td><td>${esc(r.Side)}</td><td>${r.Mode==="local"?"Local":esc(({train:"Nagpur Jn ",itwari:"Itwari Jn ",flight:"Airport "}[r.Mode]||"")+r["Arrival date"]+" "+String(r["Arrival time"]).slice(0,5))}</td><td>${esc(r["Train/Flight"])}</td><td>${r.Hotel==="Yes"?"Yes":""}</td><td>${esc(r.Notes)}</td></tr>`).join(""):`<tr><td colspan="8">No RSVPs yet.</td></tr>`)+`</tbody>`}
-$("#copy").addEventListener("click",async()=>{const h=["Name","Phone","Guests","Side","Events","Mode","Arrival date","Arrival time","Train/Flight","Hotel","Notes"];
+ $("#gt").innerHTML=`<thead><tr><th>Name</th><th>Phone</th><th>Guests</th><th>Arrival</th><th>Train / flight</th><th>Departure</th><th>Dep train / flight</th><th>Hotel</th><th>Notes</th></tr></thead><tbody>`+
+  (s.length?s.map(r=>`<tr><td>${esc(r.Name)}</td><td style="white-space:nowrap">${esc(r.Phone)}</td><td class="n">${esc(r.Guests)}</td><td>${r.Mode==="local"?"Local":esc(({train:"Nagpur Jn ",itwari:"Itwari Jn ",flight:"Airport "}[r.Mode]||"")+r["Arrival date"]+" "+String(r["Arrival time"]).slice(0,5))}</td><td>${esc(r["Train/Flight"])}</td><td>${!r["Dep mode"]?"":r["Dep mode"]==="local"?"Local":esc(({train:"Nagpur Jn ",itwari:"Itwari Jn ",flight:"Airport "}[r["Dep mode"]]||"")+r["Departure date"]+" "+String(r["Departure time"]).slice(0,5))}</td><td>${esc(r["Dep train/flight"])}</td><td>${r.Hotel==="Yes"?"Yes":""}</td><td>${esc(r.Notes)}</td></tr>`).join(""):`<tr><td colspan="9">No RSVPs yet.</td></tr>`)+`</tbody>`}
+$("#copy").addEventListener("click",async()=>{const h=["Name","Phone","Guests","Events","Arriving via","Arrival date","Arrival time","Train/Flight","Departing via","Departure date","Departure time","Dep train/flight","Hotel","Notes"];
  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const csv=[h.join(",")].concat(GUESTS.map(r=>h.map(k=>q(r[k])).join(","))).join("\n");
  try{await navigator.clipboard.writeText(csv);$("#c-msg").textContent="Copied. Paste it into a sheet."}catch(e){$("#c-msg").textContent="Copy was blocked by the browser. The same data is in your Google Sheet."}});
 if(location.hash==="#guests"){$("#gtab").classList.remove("hide");if(ready)loadGuests()}

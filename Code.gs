@@ -10,7 +10,9 @@ function adminKey_() { // used to open the Guest list tab; stored in Script Prop
 }
 const PHOTO_FOLDER_NAME = 'Rishi-Varsha Wedding Photos';
 
-const RSVP_HEADERS = ['Updated', 'ID', 'Name', 'Phone', 'Guests', 'Side', 'Events', 'Mode', 'Arrival date', 'Arrival time', 'Arriving via', 'Train/Flight', 'Hotel', 'Notes'];
+const RSVP_HEADERS = ['Updated', 'ID', 'Name', 'Phone', 'Guests', 'Side', 'Events', 'Mode', 'Arrival date', 'Arrival time', 'Arriving via', 'Train/Flight',
+  'Departing via', 'Departure date', 'Departure time', 'Dep train/flight', 'Hotel', 'Notes', 'Dep mode'];
+const DEPART = { local: 'Local / own vehicle', train: 'Train ← Nagpur Junction (NGP)', itwari: 'Train ← Itwari Junction (ITR)', flight: 'Flight ← Nagpur Airport (NAG)' };
 const ARRIVAL = { local: 'Local / own vehicle', train: 'Train → Nagpur Junction (NGP)', itwari: 'Train → Itwari Junction (ITR)', flight: 'Flight → Nagpur Airport (NAG)' };
 const WISH_HEADERS = ['Time', 'Name', 'Wish'];
 const PHOTO_HEADERS = ['Time', 'Name', 'FileId'];
@@ -19,18 +21,14 @@ function sheet_(name, headers) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(name);
   if (!sh) { sh = ss.insertSheet(name); sh.appendRow(headers); sh.setFrozenRows(1); }
-  if (name === 'RSVPs') { // "Arriving via" was first added at the end; move it next to Arrival time
-    const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], at = h.indexOf('Arriving via'), want = headers.indexOf('Arriving via');
-    if (at > want) sh.moveColumns(sh.getRange(1, at + 1, 1, 1), want + 1);
-  }
-  if (sh.getLastColumn() < headers.length) { // new columns added later: write their headers
-    const from = sh.getLastColumn() + 1;
-    sh.getRange(1, from, 1, headers.length - from + 1).setValues([headers.slice(from - 1)]);
-    if (name === 'RSVPs' && sh.getLastRow() > 1) { // fill "Arriving via" for earlier RSVPs from the Mode code
-      const n = sh.getLastRow() - 1, modes = sh.getRange(2, 8, n, 1).getValues();
-      sh.getRange(2, headers.indexOf('Arriving via') + 1, n, 1).setValues(modes.map(r => [ARRIVAL[r[0]] || r[0] || '']));
-    }
-  }
+  // columns added in later versions: insert each missing one at its place, so older rows line up
+  let have = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0];
+  headers.forEach((h, i) => {
+    if (have.indexOf(h) !== -1) return;
+    if (i < sh.getLastColumn()) sh.insertColumnBefore(i + 1); else if (sh.getMaxColumns() <= i) sh.insertColumnAfter(sh.getMaxColumns());
+    sh.getRange(1, i + 1).setValue(h);
+    have = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  });
   return sh;
 }
 function folder_() {
@@ -44,6 +42,8 @@ function cell_(k, v) { // Sheets turns dates/times into Date objects; send them 
   if (!(v instanceof Date)) return v;
   const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
   if (k === 'Arrival date') return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+  if (k === 'Departure date') return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+  if (k === 'Departure time') return Utilities.formatDate(v, tz, 'HH:mm');
   if (k === 'Arrival time') return Utilities.formatDate(v, tz, 'HH:mm');
   return v;
 }
@@ -88,7 +88,9 @@ function doPost(e) {
       const id = clean_(d.id, 64);
       const row = [new Date(), id, clean_(d.name, 100), clean_(d.phone, 30), Number(d.count) || 1, clean_(d.side, 40),
         clean_((d.events || []).join(', '), 200), clean_(d.mode, 10), txt_(clean_(d.date, 10)), txt_(clean_(d.time, 10)),
-        ARRIVAL[d.mode] || clean_(d.mode, 40), clean_(d.num, 60), d.hotel ? 'Yes' : 'No', clean_(d.note, 600)];
+        ARRIVAL[d.mode] || clean_(d.mode, 40), clean_(d.num, 60),
+        d.dmode ? (DEPART[d.dmode] || clean_(d.dmode, 40)) : '', txt_(clean_(d.ddate, 10)), txt_(clean_(d.dtime, 10)), clean_(d.dnum, 60),
+        d.hotel ? 'Yes' : 'No', clean_(d.note, 600), clean_(d.dmode, 10)];
       const ids = sh.getRange(1, 2, sh.getLastRow(), 1).getValues().map(r => r[0]);
       const at = ids.indexOf(id);
       if (id && at > 0) sh.getRange(at + 1, 1, 1, row.length).setValues([row]);
