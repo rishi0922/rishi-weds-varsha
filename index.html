@@ -78,7 +78,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05;text-wrap:bal
 #cover .h-eyebrow{position:absolute;left:32%;width:36%;top:17.3%;height:3.4%;margin:0;display:grid;place-items:center;align-content:center;background:#f7f3ea;font:500 2.15cqw/1.45 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#6b1420;text-align:center}
 /* family hero: parents, full date, venue (covers the printed lines of the artwork) */
 #cover .h-eyebrow{top:16.8%;height:4.2%;background:#f6f3e9;box-shadow:0 0 1.2cqw .4cqw #f6f3e9}
-#cover .h-info{position:absolute;left:18%;width:64%;top:52.3%;height:16.6%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f6f2e7;box-shadow:0 0 1.2cqw .5cqw #f6f2e7;color:#6b1420;text-align:center}
+#cover .h-info{position:absolute;left:18%;width:64%;top:52.3%;height:19%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f6f2e7;box-shadow:0 0 1.2cqw .5cqw #f6f2e7;color:#6b1420;text-align:center}
 #cover .h-par{display:grid;grid-template-columns:1fr 1fr;width:100%}
 #cover .h-par>span{font:600 3.05cqw/1.2 var(--serif);white-space:nowrap}
 #cover .h-par>span+span{border-left:1px solid #cfb27c}
@@ -86,6 +86,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05;text-wrap:bal
 #cover .h-sv{display:flex;align-items:center;gap:3cqw;font:400 4.6cqw/1.25 var(--deva);color:#b48b4f}
 #cover .h-sv::before,#cover .h-sv::after{content:"";width:9cqw;height:1px;background:currentColor}
 #cover .h-date{font:600 4.3cqw/1 var(--serif);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+#cover .h-await{font:italic 500 3cqw/1 var(--serif);color:#8a6430;white-space:nowrap}
 #cover .h-place{font:500 2.35cqw/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
 #cover .c-seal{all:unset;cursor:pointer;position:absolute;left:39.55%;top:84.6%;width:20.9%;aspect-ratio:1;border-radius:50%;transform:translate(0,-50%)}
 #cover .c-seal:focus-visible{outline:2px solid #b48b4f;outline-offset:4px}
@@ -292,7 +293,7 @@ footer p{font:500 11px/1.6 var(--sans);letter-spacing:.28em;text-transform:upper
   <div class="h-box">
    <img class="h-art" src="img/hero.webp" alt="Rishi and Varsha, Shubh Vivah, 29 January 2027">
    <p class="h-eyebrow">Welcome to<br>the wedding of</p>
-   <span class="h-info"><span class="h-par"><span><i>Son of</i>Shivnath Namdeo</span><span><i>Daughter of</i>Vijay Shankar Namdeo</span></span><span class="h-sv">शुभ विवाह</span><span class="h-date">29 January 2027</span><span class="h-place">Hotel Sunrise N Resorts, Nagpur</span></span>
+   <span class="h-info"><span class="h-par"><span>Smt Sita Namdeo</span><span>Shri Shivnath Namdeo</span></span><span class="h-sv">शुभ विवाह</span><span class="h-date">29 January 2027</span><span class="h-place">Hotel Sunrise N Resorts, Nagpur</span><span class="h-await">Awaiting your auspicious presence</span></span>
    <button id="seal" class="c-seal" type="button" aria-label="Tap the seal to enter the celebration"></button>
    <p class="c-hint">Tap the seal to open</p>
   </div>
