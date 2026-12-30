@@ -576,7 +576,7 @@ addEventListener("hashchange",()=>{if(location.hash==="#guests"){$("#gtab").clas
 <a href="https://product-arcade.vercel.app/" target="_blank" rel="noopener">✨ Portfolio</a></div>
 <script>{const b=document.getElementById("mw"),c=document.getElementById("mwc"),t=o=>{c.hidden=!o;b.setAttribute("aria-expanded",o)};b.onclick=e=>{e.stopPropagation();t(c.hidden)};c.querySelector(".x").onclick=()=>t(false);c.onclick=e=>e.stopPropagation();document.addEventListener("click",()=>t(false));document.addEventListener("keydown",e=>{if(e.key==="Escape")t(false)})}
 {const n=document.getElementById("mwn"),b=document.getElementById("mw");let done=false;try{done=sessionStorage.getItem("rv-mwn")}catch(_){}
-const show=()=>{if(done||!document.getElementById("mwc").hidden)return;done=true;try{sessionStorage.setItem("rv-mwn",1)}catch(_){}n.classList.add("on");setTimeout(()=>n.classList.remove("on"),6000)};
+const show=()=>{if(done||!document.getElementById("mwc").hidden)return;done=true;try{sessionStorage.setItem("rv-mwn",1)}catch(_){}n.classList.add("on");setTimeout(()=>n.classList.remove("on"),10000)};
 const wait=()=>{if(document.body.classList.contains("locked"))return setTimeout(wait,1000);setTimeout(show,16000)};wait();b.addEventListener("click",()=>{n.classList.remove("on");done=true})}</script>
 <button id="music" class="off" type="button" aria-label="Play background music" title="Music on/off"><i></i><i></i><i></i></button>
 <audio id="bgm" src="sitar.mp3" loop preload="auto"></audio>
