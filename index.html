@@ -264,6 +264,13 @@ footer p{font:500 11px/1.6 var(--sans);letter-spacing:.28em;text-transform:upper
 @media(max-width:760px){.venue .pin{left:50%}}
 /* music */
 #mw{text-transform:none;position:fixed;right:16px;bottom:22px;z-index:20;padding:9px 14px;border-radius:99px;border:1px solid var(--gold);background:var(--paper);color:var(--wine);font:500 12px/1 var(--sans);letter-spacing:.04em;cursor:pointer;box-shadow:0 8px 24px -8px rgba(60,20,30,.35)}
+#mw .hb{display:inline-block;animation:hb 2.8s ease-in-out infinite}
+@keyframes hb{0%,70%,100%{transform:scale(1)}76%{transform:scale(1.3)}82%{transform:scale(1)}88%{transform:scale(1.2)}}
+#mwn{position:fixed;right:16px;bottom:74px;z-index:20;padding:8px 12px;border-radius:12px;background:var(--wine-solid);color:#fff;font:500 12.5px/1.2 var(--sans);box-shadow:0 8px 20px -8px rgba(40,10,20,.5);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .4s,transform .4s}
+#mwn::after{content:"";position:absolute;right:26px;bottom:-5px;width:10px;height:10px;background:inherit;transform:rotate(45deg)}
+#mwn.on{opacity:1;transform:none}
+body.locked #mwn{display:none}
+@media (prefers-reduced-motion:reduce){#mw .hb{animation:none}}
 body.locked #mw,body.locked #mwc{display:none}
 #mwc{position:fixed;right:16px;bottom:70px;z-index:21;width:min(280px,calc(100vw - 32px));padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:0 18px 40px -12px rgba(40,10,20,.45);font:400 14px/1.4 var(--sans)}
 #mwc[hidden]{display:none}
@@ -561,13 +568,16 @@ if(location.hash==="#guests"){$("#gtab").classList.remove("hide");if(ready)loadG
 addEventListener("hashchange",()=>{if(location.hash==="#guests"){$("#gtab").classList.remove("hide");if(ready)loadGuests()}});
 }
 </script>
-<button id="mw" type="button" aria-haspopup="dialog" aria-controls="mwc" aria-expanded="false">Made with ❤️ by Rishi</button>
+<button id="mw" type="button" aria-haspopup="dialog" aria-controls="mwc" aria-expanded="false">Made with <span class="hb">❤️</span> by Rishi</button><div id="mwn" aria-hidden="true">Curious who built this? 👀</div>
 <div id="mwc" role="dialog" aria-label="Contact Rishi" hidden><button class="x" type="button" aria-label="Close">×</button><h4>Rishi Namdeo</h4><p>Designed and built this invite. Say hello!</p>
 <a href="tel:+918982405216">📞 Call · +91 89824 05216</a>
 <a href="https://wa.me/918982405216?text=Hi%20Rishi%2C%20I%20saw%20the%20wedding%20invite%20you%20built%20%F0%9F%91%8B" target="_blank" rel="noopener">💬 WhatsApp</a>
 <a href="https://www.linkedin.com/in/rishi-namdeo7" target="_blank" rel="noopener">💼 LinkedIn</a>
 <a href="https://product-arcade.vercel.app/" target="_blank" rel="noopener">✨ Portfolio</a></div>
-<script>{const b=document.getElementById("mw"),c=document.getElementById("mwc"),t=o=>{c.hidden=!o;b.setAttribute("aria-expanded",o)};b.onclick=e=>{e.stopPropagation();t(c.hidden)};c.querySelector(".x").onclick=()=>t(false);c.onclick=e=>e.stopPropagation();document.addEventListener("click",()=>t(false));document.addEventListener("keydown",e=>{if(e.key==="Escape")t(false)})}</script>
+<script>{const b=document.getElementById("mw"),c=document.getElementById("mwc"),t=o=>{c.hidden=!o;b.setAttribute("aria-expanded",o)};b.onclick=e=>{e.stopPropagation();t(c.hidden)};c.querySelector(".x").onclick=()=>t(false);c.onclick=e=>e.stopPropagation();document.addEventListener("click",()=>t(false));document.addEventListener("keydown",e=>{if(e.key==="Escape")t(false)})}
+{const n=document.getElementById("mwn"),b=document.getElementById("mw");let done=false;try{done=sessionStorage.getItem("rv-mwn")}catch(_){}
+const show=()=>{if(done||!document.getElementById("mwc").hidden)return;done=true;try{sessionStorage.setItem("rv-mwn",1)}catch(_){}n.classList.add("on");setTimeout(()=>n.classList.remove("on"),6000)};
+const wait=()=>{if(document.body.classList.contains("locked"))return setTimeout(wait,1000);setTimeout(show,16000)};wait();b.addEventListener("click",()=>{n.classList.remove("on");done=true})}</script>
 <button id="music" class="off" type="button" aria-label="Play background music" title="Music on/off"><i></i><i></i><i></i></button>
 <audio id="bgm" src="sitar.mp3" loop preload="auto"></audio>
 <script>
